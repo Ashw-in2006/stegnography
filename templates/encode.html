@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encode Message - SteganoCrypt</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">🔐 SteganoCrypt</h1>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/encode" class="active">Encode</a>
+                <a href="/decode">Decode</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>Encode & Hide Message</h2>
+            <p>Encrypt your message and hide it inside an image</p>
+        </div>
+
+        <div class="workflow">
+            <div class="card">
+                <h3>Step 1: Generate RSA Keys</h3>
+                <button id="generateKeysBtn" class="btn btn-primary">Generate Key Pair</button>
+                <div id="keysContainer" style="display: none;">
+                    <div class="key-section">
+                        <label>Public Key (Share this for encryption):</label>
+                        <textarea id="publicKey" readonly rows="4"></textarea>
+                        <button onclick="copyToClipboard('publicKey')" class="btn-small">Copy</button>
+                    </div>
+                    <div class="key-section">
+                        <label>Private Key (KEEP SECRET!):</label>
+                        <textarea id="privateKey" readonly rows="4"></textarea>
+                        <button onclick="copyToClipboard('privateKey')" class="btn-small">Copy</button>
+                        <div class="warning">⚠️ Save this private key! You'll need it for decryption</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Step 2: Enter Message & Encrypt</h3>
+                <textarea id="message" placeholder="Enter your secret message here..." rows="4"></textarea>
+                <button id="encryptBtn" class="btn btn-primary" disabled>Encrypt & Hide</button>
+            </div>
+
+            <div class="card">
+                <h3>Step 3: Select Cover Image</h3>
+                <input type="file" id="coverImage" accept="image/*">
+                <div id="resultContainer" style="display: none;">
+                    <label>Stego Image:</label>
+                    <img id="stegoImage" class="result-image" alt="Stego Image">
+                    <a id="downloadLink" class="btn btn-secondary">Download Stego Image</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPublicKey = null;
+        let currentPrivateKey = null;
+
+        document.getElementById('generateKeysBtn').onclick = async () => {
+            const response = await fetch('/api/generate_keys', {
+                method: 'POST'
+            });
+            const data = await response.json();
+            
+            if (data.success) {
+                currentPublicKey = data.public_key;
+                currentPrivateKey = data.private_key;
+                
+                document.getElementById('publicKey').value = currentPublicKey;
+                document.getElementById('privateKey').value = currentPrivateKey;
+                document.getElementById('keysContainer').style.display = 'block';
+                document.getElementById('encryptBtn').disabled = false;
+                
+                alert('Keys generated successfully! Save your private key securely.');
+            } else {
+                alert('Error generating keys: ' + data.error);
+            }
+        };
+
+        document.getElementById('encryptBtn').onclick = async () => {
+            const message = document.getElementById('message').value;
+            const image = document.getElementById('coverImage').files[0];
+            
+            if (!message) {
+                alert('Please enter a message');
+                return;
+            }
+            
+            if (!image) {
+                alert('Please select an image');
+                return;
+            }
+            
+            if (!currentPublicKey) {
+                alert('Please generate keys first');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('message', message);
+            formData.append('public_key', currentPublicKey);
+            formData.append('image', image);
+            
+            const response = await fetch('/api/encode', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                document.getElementById('stegoImage').src = '/static/' + data.stego_image;
+                document.getElementById('resultContainer').style.display = 'block';
+                document.getElementById('downloadLink').href = '/api/download/' + data.stego_image;
+                alert('Message hidden successfully!');
+            } else {
+                alert('Error: ' + data.error);
+            }
+        };
+
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).value;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            });
+        }
+    </script>
+</body>
+</html>

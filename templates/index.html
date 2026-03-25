@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Steganography System</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">🔐 SteganoCrypt</h1>
+            <div class="nav-links">
+                <a href="/" class="active">Home</a>
+                <a href="/encode">Encode</a>
+                <a href="/decode">Decode</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <h2>Secure Steganography System</h2>
+            <p>Hide encrypted messages inside images using RSA Public-Key Cryptography</p>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔑</div>
+                    <h3>RSA Encryption</h3>
+                    <p>2048-bit encryption for maximum security</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🖼️</div>
+                    <h3>LSB Steganography</h3>
+                    <p>Hide data in image pixels without visible changes</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔐</div>
+                    <h3>Two-Layer Security</h3>
+                    <p>Encryption + Steganography for complete protection</p>
+                </div>
+            </div>
+            <div class="cta-buttons">
+                <a href="/encode" class="btn btn-primary">Encode Message</a>
+                <a href="/decode" class="btn btn-secondary">Decode Message</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <div class="container">
+            <h3>How It Works</h3>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h4>Generate Keys</h4>
+                    <p>Create RSA public and private key pair</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h4>Encrypt Message</h4>
+                    <p>Encrypt your secret message using public key</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h4>Hide in Image</h4>
+                    <p>Embed encrypted message in image pixels</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h4>Share Securely</h4>
+                    <p>Share the stego image and private key separately</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

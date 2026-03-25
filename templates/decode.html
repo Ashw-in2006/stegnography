@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decode Message - SteganoCrypt</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">🔐 SteganoCrypt</h1>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/encode">Encode</a>
+                <a href="/decode" class="active">Decode</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>Decode & Extract Message</h2>
+            <p>Extract hidden messages from images using your private key</p>
+        </div>
+
+        <div class="workflow">
+            <div class="card">
+                <h3>Step 1: Enter Private Key</h3>
+                <textarea id="privateKey" placeholder="Paste your private key here..." rows="6"></textarea>
+                <button id="loadKeyBtn" class="btn btn-primary">Load Private Key</button>
+            </div>
+
+            <div class="card">
+                <h3>Step 2: Select Stego Image</h3>
+                <input type="file" id="stegoImage" accept="image/*">
+                <div id="previewContainer" style="display: none;">
+                    <label>Selected Image:</label>
+                    <img id="imagePreview" class="preview-image">
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Step 3: Extract Message</h3>
+                <button id="extractBtn" class="btn btn-primary" disabled>Extract & Decrypt Message</button>
+                <div id="result" style="display: none;">
+                    <div class="result-box">
+                        <div class="decrypted-message" id="decryptedMessage"></div>
+                        <div class="encrypted-data" id="encryptedData"></div>
+                    </div>
+                </div>
+                <div id="loading" style="display: none; text-align: center; padding: 20px;">Processing...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPrivateKey = null;
+
+        document.getElementById('loadKeyBtn').onclick = () => {
+            currentPrivateKey = document.getElementById('privateKey').value;
+            if (currentPrivateKey) {
+                document.getElementById('extractBtn').disabled = false;
+                alert('Private key loaded successfully');
+            } else {
+                alert('Please enter a private key');
+            }
+        };
+
+        document.getElementById('stegoImage').onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('previewContainer').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        document.getElementById('extractBtn').onclick = async () => {
+            const image = document.getElementById('stegoImage').files[0];
+            
+            if (!image) {
+                alert('Please select an image');
+                return;
+            }
+            
+            if (!currentPrivateKey) {
+                alert('Please load private key first');
+                return;
+            }
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            
+            const formData = new FormData();
+            formData.append('private_key', currentPrivateKey);
+            formData.append('image', image);
+            
+            const response = await fetch('/api/decode', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            document.getElementById('loading').style.display = 'none';
+            
+            if (data.success) {
+                document.getElementById('decryptedMessage').innerHTML = '<strong>📝 Decrypted Message:</strong><br>' + data.message;
+                document.getElementById('encryptedData').innerHTML = '<strong>🔒 Encrypted Data (preview):</strong><br>' + data.encrypted_data;
+                document.getElementById('result').style.display = 'block';
+            } else {
+                alert('Error: ' + data.error);
+                document.getElementById('result').style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>
